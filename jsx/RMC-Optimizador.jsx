@@ -12,12 +12,15 @@ function main() {
 
     var filtered = procesarJSON(config.size, config.style, config.nombreArchivo);
     
+    if (filtered === 0){
+        return "CANCELLED"; // El usuario decidió no repetir
+    }
+
     // IMPORTANTE: procesarJSON debe devolver [] si el roster no coincide
     if (filtered.length === 0) {
         return "ROSTER_ERROR"; 
-    } else if (filtered === 0){
-        return "CANCELLED"; // El usuario decidió no repetir
     }
+
     guardarPDFs(filtered, config);
 
     // Construimos el string: STATUS|TALLA|ESTILO|CANTIDAD|ARCHIVO

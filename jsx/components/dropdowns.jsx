@@ -96,10 +96,11 @@ function dialogDropdowns() {
 // VALIDACIÓN
 // ==============================
 function validarArchivo(style, size) {
+    var validarSize = size != "ALL";
 
     if (
         nombreArchivo.indexOf(style) == -1 ||
-        nombreArchivo.indexOf(size) == -1
+        (validarSize && nombreArchivo.indexOf(size) == -1)
     ) {
         return false;
     }
@@ -132,6 +133,5 @@ function flujoControlado(){
     }
     return config;
 }
-
 
 

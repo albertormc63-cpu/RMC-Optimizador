@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ExtensionManifest Version="7.0"
     ExtensionBundleId="com.rmc.panel"
-    ExtensionBundleVersion="1.0.0"
+    ExtensionBundleVersion="1.0.1"
     ExtensionBundleName="RMC Panel">
 
     <ExtensionList>
@@ -46,7 +46,7 @@
                     <Geometry>
                         <Size>
                             <Width>300</Width>
-                            <Height>600</Height>
+                            <Height>650</Height>
                         </Size>
                     </Geometry>
                 </UI>

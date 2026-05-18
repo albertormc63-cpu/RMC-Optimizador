@@ -1,115 +1,219 @@
-function guardarPDFs(filtered) {
-    // Guardar la ruta del documento activo para reabrirlo después
-    var rutaBase = app.activeDocument.fullName.fsName;
+function guardarPDFs(filtered, config) {
+    var doc = app.activeDocument;
+
+    // Guardar el nombre/ruta base una sola vez.
+    // Ya NO cerramos/reabrimos el documento en cada iteración.
+    var cache = cachearDocumento(doc);
+    if (debeBuscarZonasSafe(cache, filtered)) {
+        cache.zonasSafe = cachearZonasSafe(doc);
+    }
+
+    var contextoGuardado = {
+        nombreOriginal: doc.name.replace(/\.pdf$/i, ""),
+        carpeta: doc.path,
+        archivoOriginal: new File(doc.fullName.fsName)
+    };
 
     for (var j = 0; j < filtered.length; j++) {
 
-        var doc = app.activeDocument;
-
         var numeroNuevo = filtered[j].player;
 
-        var nombreFirst = filtered[j].firstName;
-        var nombreLast = filtered[j].lastName;
+        var nombreFirst = textoSeguro(filtered[j].firstName);
+        var nombreLast = textoSeguro(filtered[j].lastName);
         var nombreNuevo = (
-            filtered[j].firstName + " " + filtered[j].lastName
+            nombreFirst + " " + nombreLast
         ).replace(/^\s+|\s+$/g, "");
 
-        var positionNueva = filtered[j].position;
+        var positionNueva = textoSeguro(filtered[j].position);
 
         // 🔥 REEMPLAZAR TEXTOS
-        reemplazarTextos(doc, numeroNuevo, nombreFirst, nombreLast, nombreNuevo, positionNueva, config);
+        reemplazarTextos(cache, numeroNuevo, nombreFirst, nombreLast, nombreNuevo, positionNueva, config);
 
         // 🔥 GUARDAR
-        guardarArchivo(doc, numeroNuevo, nombreNuevo);
+        guardarArchivo(doc, numeroNuevo, nombreNuevo, contextoGuardado);
 
         // 🔥 REINICIAR
-        doc.close(SaveOptions.DONOTSAVECHANGES);
-        app.open(new File(rutaBase));
+        // Restauramos placeholders en memoria sin cerrar/reabrir Illustrator.
+        restaurarTextos(cache);
     }
+
+    // 🔥 CIERRE SEGURO FINAL
+    // saveAs() deja activo el último PDF guardado.
+    // Como ya restauramos placeholders, cerramos ese documento SIN guardar
+    // y reabrimos una sola vez el archivo original para evitar pisar el último PDF.
+    cerrarTrabajoYReabrirOriginal(doc, contextoGuardado);
 }
 
-function reemplazarTextos(doc, numeroNuevo, nombreFirst, nombreLast, nombreNuevo, positionNueva, config) {
+function cachearDocumento(doc) {
+    // Cachear referencias evita recorrer todo Illustrator en cada jugador.
+    var cache = {
+        doc: doc,
+        zonasSafe: null,
+        numero: [],
+        first: [],
+        last: [],
+        name: [],
+        position: [],
+        originales: [],
+        zonasSafeAlertado: false
+    };
 
     for (var k = 0; k < doc.textFrames.length; k++) {
-
         var tf = doc.textFrames[k];
+        var registro = {
+            tf: tf,
+            contents: tf.contents,
+            horizontalScale: tf.textRange.characterAttributes.horizontalScale,
+            verticalScale: tf.textRange.characterAttributes.verticalScale
+        };
 
         // NUMERO
         if (tf.contents == "27") {
-            tf.contents = (numeroNuevo != null && numeroNuevo !== "") 
-            ? numeroNuevo 
-            : " ";
-        }
+            cache.numero.push(registro);
+            cache.originales.push(registro);
+
         /////CAMBIO DE FIRST
-        if (tf.contents == "FIRST"){
-            if (nombreFirst != "") {
-
-                tf.contents = nombreFirst;
-                // ajustarNombre(tf, doc, config);
-
-            } else {
-                tf.contents = " ";
-            }
-        }
+        } else if (tf.contents == "FIRST") {
+            cache.first.push(registro);
+            cache.originales.push(registro);
 
         /////CAMBIO DE LAST
-        if (tf.contents == "LAST"){
-            if (nombreLast != "") {
-
-                tf.contents = nombreLast;
-                // ajustarNombre(tf, doc, config);
-
-            } else {
-                tf.contents = " ";
-            }
-        }
+        } else if (tf.contents == "LAST") {
+            cache.last.push(registro);
+            cache.originales.push(registro);
 
         // NAME
-        if (tf.contents == "NAME") {
-
-            if (nombreNuevo != "") {
-
-                tf.contents = nombreNuevo;
-                ajustarNombre(tf, doc, config);
-
-            } else {
-                tf.contents = " ";
-            }
-        }
+        } else if (tf.contents == "NAME") {
+            cache.name.push(registro);
+            cache.originales.push(registro);
 
         // POSITION
-        if (tf.contents == "ATT" && positionNueva != "") {
-            tf.contents = positionNueva;
+        } else if (tf.contents == "ATT" || tf.contents == "ATT ") {
+            cache.position.push(registro);
+            cache.originales.push(registro);
         }
-        else if (tf.contents == "ATT " && (positionNueva == "" || positionNueva == null)) {
-            tf.contents = " ";
+    }
+
+    return cache;
+}
+
+function debeBuscarZonasSafe(cache, filtered) {
+    var plantillaUsaNombre = cache.name.length > 0 || cache.first.length > 0 || cache.last.length > 0;
+    if (!plantillaUsaNombre) {
+        return false;
+    }
+
+    for (var i = 0; i < filtered.length; i++) {
+        var first = textoSeguro(filtered[i].firstName);
+        var last = textoSeguro(filtered[i].lastName);
+        var completo = (first + " " + last).replace(/^\s+|\s+$/g, "");
+
+        if (first != "" || last != "" || completo != "") {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function cachearZonasSafe(doc) {
+    // ZONASAFE general funciona como fallback para plantillas actuales.
+    // ZONASAFE_NAME / ZONASAFE_FIRST / ZONASAFE_LAST permiten zonas específicas.
+    var zonas = {
+        NAME: null,
+        FIRST: null,
+        LAST: null,
+        GENERAL: null
+    };
+
+    for (var i = 0; i < doc.pageItems.length; i++) {
+        var item = doc.pageItems[i];
+
+        if (item.name == "ZONASAFE") {
+            zonas.GENERAL = item;
+        } else if (item.name == "ZONASAFE_NAME") {
+            zonas.NAME = item;
+        } else if (item.name == "ZONASAFE_FIRST") {
+            zonas.FIRST = item;
+        } else if (item.name == "ZONASAFE_LAST") {
+            zonas.LAST = item;
+        }
+    }
+
+    return zonas;
+}
+
+function reemplazarTextos(cache, numeroNuevo, nombreFirst, nombreLast, nombreNuevo, positionNueva, config) {
+    // NUMERO
+    aplicarContenido(cache.numero, (numeroNuevo != null && numeroNuevo !== "") ? numeroNuevo : " ");
+
+    /////CAMBIO DE FIRST
+    aplicarContenido(cache.first, nombreFirst != "" ? nombreFirst : " ");
+
+    for (var f = 0; f < cache.first.length; f++) {
+        if (nombreFirst != "") {
+            ajustarNombre(cache.first[f].tf, cache, config, "FIRST");
+            // ajustarNombre(tf, doc, config);
+        }
+    }
+
+    /////CAMBIO DE LAST
+    aplicarContenido(cache.last, nombreLast != "" ? nombreLast : " ");
+
+    for (var l = 0; l < cache.last.length; l++) {
+        if (nombreLast != "") {
+            ajustarNombre(cache.last[l].tf, cache, config, "LAST");
+            // ajustarNombre(tf, doc, config);
+        }
+    }
+
+    // POSITION
+    aplicarContenido(cache.position, positionNueva != "" && positionNueva != null ? positionNueva : " ");
+
+    // NAME
+    aplicarContenido(cache.name, nombreNuevo != "" ? nombreNuevo : " ");
+
+    for (var i = 0; i < cache.name.length; i++) {
+        if (nombreNuevo != "") {
+            ajustarNombre(cache.name[i].tf, cache, config, "NAME");
+            // ajustarNombre(tf, doc, config);
         }
     }
 }
 
-function ajustarNombre(tf, doc, config) {
+function aplicarContenido(registros, contenido) {
+    for (var i = 0; i < registros.length; i++) {
+        registros[i].tf.contents = contenido;
+    }
+}
+
+function textoSeguro(valor) {
+    return (valor != null) ? String(valor) : "";
+}
+
+function restaurarTextos(cache) {
+    // Devolver la plantilla a sus placeholders originales para la siguiente pieza.
+    for (var i = 0; i < cache.originales.length; i++) {
+        var registro = cache.originales[i];
+        registro.tf.contents = registro.contents;
+        registro.tf.textRange.characterAttributes.horizontalScale = registro.horizontalScale;
+        registro.tf.textRange.characterAttributes.verticalScale = registro.verticalScale;
+    }
+}
+
+function ajustarNombre(tf, cache, config, tipoZona) {
 
     // 🔥 Reset base
-    tf.textRange.characterAttributes.horizontalScale = 100;
-    tf.textRange.characterAttributes.verticalScale = 100;
+    tf.textRange.characterAttributes.horizontalScale = config.advanced ? config.scale : 100;
 
-    var maxWidth = obtenerAnchoZonaSafe(doc);
-    var maxHeight = obtenerAltoZonaSafe(doc);
+    var maxWidth = obtenerAnchoZonaSafe(cache, tipoZona);
+    var maxHeight = obtenerAltoZonaSafe(cache, tipoZona);
 
     var buffer = 0.99;
     var minScale = 50; // límite de seguridad
 
-    var scale;
-
-    // 🔥 Definir escala inicial
-    if (config.advanced) {
-        scale = config.scale; // valor del usuario
-    } else {
-        scale = 100;
-    }
-
-    tf.textRange.characterAttributes.horizontalScale = scale;
     app.redraw();
+
     // 🔥 ORIENTACIÓN
     if (config.orientation == "Vertical") {
 
@@ -124,7 +228,7 @@ function ajustarNombre(tf, doc, config) {
             }
 
         } else {
-            alert("⚠️ No se encontró ZONASAFE del texto, agrega un rectángulo con ese nombre para ajustar el tamaño del texto automáticamente.");
+            alertarZonaSafeFaltante(cache);
         }
     } else {
 
@@ -136,19 +240,26 @@ function ajustarNombre(tf, doc, config) {
             }
 
         } else {
-            alert("⚠️ No se encontró ZONASAFE del texto, agrega un rectángulo con ese nombre para ajustar el tamaño del texto automáticamente.");
+            alertarZonaSafeFaltante(cache);
         }
     }
 }
 
-function guardarArchivo(doc, numeroNuevo, nombreNuevo) {
+function alertarZonaSafeFaltante(cache) {
+    if (!cache.zonasSafeAlertado) {
+        alert("⚠️ No se encontró ZONASAFE del texto, agrega un rectángulo con ese nombre para ajustar el tamaño del texto automáticamente.");
+        cache.zonasSafeAlertado = true;
+    }
+}
+
+function guardarArchivo(doc, numeroNuevo, nombreNuevo, contextoGuardado) {
 
     // Generar el nombre base
-    var nombreOriginal = doc.name.replace(/\.pdf$/i, "");
+    var nombreOriginal = contextoGuardado.nombreOriginal;
 
     var nombreGuardar;
 
-    if (numeroNuevo != null || numeroNuevo === 0) {
+    if (numeroNuevo != null && numeroNuevo !== "") {
         nombreGuardar = nombreOriginal + " " + numeroNuevo + ".pdf";
     } 
     else if (nombreNuevo) {
@@ -158,9 +269,9 @@ function guardarArchivo(doc, numeroNuevo, nombreNuevo) {
         nombreGuardar = nombreOriginal + " SIN_DATOS.pdf";
     }
 
-    var destino = new File(doc.path + "/" + nombreGuardar);
+    var destino = new File(contextoGuardado.carpeta + "/" + nombreGuardar);
 
-    // 🔥 TU lógica original (intacta)
+    // 🔥 TU lógica original, manteniendo soporte para duplicados
     if (destino.exists) {
 
         if (nombreNuevo != "") {
@@ -169,14 +280,15 @@ function guardarArchivo(doc, numeroNuevo, nombreNuevo) {
             nombreGuardar = nombreOriginal + " " + numeroNuevo + " DUP.pdf";
         }
 
-        destino = new File(doc.path + "/" + nombreGuardar);
+        destino = new File(contextoGuardado.carpeta + "/" + nombreGuardar);
     }
 
+    var nombreSinExtension = nombreGuardar.replace(/\.pdf$/i, "");
     var contador = 1;
 
     while (destino.exists) {
-        nombreGuardar = nombreGuardar.replace(/\.pdf$/i, "") + " (" + contador + ").pdf";
-        destino = new File(doc.path + "/" + nombreGuardar);
+        nombreGuardar = nombreSinExtension + " (" + contador + ").pdf";
+        destino = new File(contextoGuardado.carpeta + "/" + nombreGuardar);
         contador++;
     }
 
@@ -184,31 +296,41 @@ function guardarArchivo(doc, numeroNuevo, nombreNuevo) {
     doc.saveAs(destino, opciones);
 }
 
-function obtenerAnchoZonaSafe(doc) {
-
-    for (var i = 0; i < doc.pageItems.length; i++) {
-
-        var item = doc.pageItems[i];
-
-        if (item.name == "ZONASAFE") {
-            return item.width; // 👈 ya está en pulgadas si tu doc está en pulgadas
-        }
+function cerrarTrabajoYReabrirOriginal(doc, contextoGuardado) {
+    if (contextoGuardado.archivoOriginal.exists) {
+        doc.close(SaveOptions.DONOTSAVECHANGES);
+        app.open(contextoGuardado.archivoOriginal);
+    } else {
+        alert("⚠️ No se pudo reabrir el archivo original:\n" + contextoGuardado.archivoOriginal.fsName);
     }
-
-    return null;
 }
 
-function obtenerAltoZonaSafe(doc) {
-
-    for (var i = 0; i < doc.pageItems.length; i++) {
-
-        var item = doc.pageItems[i];
-
-        if (item.name == "ZONASAFE") {
-            return item.height; // 👈 ya está en pulgadas si tu doc está en pulgadas
-        }
+function obtenerZonaSafe(cache, tipoZona) {
+    if (!cache.zonasSafe) {
+        return null;
     }
 
-    return null;
+    if (tipoZona == "NAME" && cache.zonasSafe.NAME) {
+        return cache.zonasSafe.NAME;
+    }
+
+    if (tipoZona == "FIRST" && cache.zonasSafe.FIRST) {
+        return cache.zonasSafe.FIRST;
+    }
+
+    if (tipoZona == "LAST" && cache.zonasSafe.LAST) {
+        return cache.zonasSafe.LAST;
+    }
+
+    return cache.zonasSafe.GENERAL;
 }
 
+function obtenerAnchoZonaSafe(cache, tipoZona) {
+    var zonaSafe = obtenerZonaSafe(cache, tipoZona);
+    return zonaSafe ? zonaSafe.width : null; // 👈 ya está en pulgadas si tu doc está en pulgadas
+}
+
+function obtenerAltoZonaSafe(cache, tipoZona) {
+    var zonaSafe = obtenerZonaSafe(cache, tipoZona);
+    return zonaSafe ? zonaSafe.height : null; // 👈 ya está en pulgadas si tu doc está en pulgadas
+}

@@ -87,6 +87,69 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    // Click en "Validar muestras"
+    document.getElementById("btnValidarMuestras").addEventListener("click", () => {
+        const fs = require("fs");
+
+        const scriptPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/jsx/components/extraerMuestrasActual.jsx";
+        const muestrasPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/testing/muestras.json";
+
+        if (!fs.existsSync(muestrasPath)) {
+            console.error("No existe muestras.json en: " + muestrasPath);
+            return;
+        }
+
+        let masterData;
+
+        try {
+            masterData = JSON.parse(fs.readFileSync(muestrasPath, "utf8"));
+        } catch (error) {
+            console.error("No se pudo leer muestras.json: " + error.message);
+            return;
+        }
+
+        if (!masterData.swatches || !Array.isArray(masterData.swatches)) {
+            console.error("muestras.json no tiene una lista swatches valida.");
+            return;
+        }
+
+        const masterList = masterData.swatches
+            .map(s => s.name)
+            .filter(Boolean);
+
+        csInterface.evalScript(`$.evalFile("${scriptPath}")`, (result) => {
+            if (result === "NO_DOCUMENT") {
+                console.error("No hay ningun documento abierto en Illustrator.");
+                return;
+            }
+
+            if (!result || result === "undefined") {
+                console.error("No se pudieron extraer las muestras del documento actual.");
+                return;
+            }
+
+            const docSwatches = result.split("|").filter(Boolean);
+            const coinciden = [];
+            const noCoinciden = [];
+
+            docSwatches.forEach(name => {
+                if (masterList.indexOf(name) !== -1) {
+                    coinciden.push(name);
+                } else {
+                    noCoinciden.push(name);
+                }
+            });
+
+            console.log("MUESTRAS QUE COINCIDEN:");
+            coinciden.forEach(name => console.log("  - " + name));
+
+            console.warn("MUESTRAS QUE NO COINCIDEN:");
+            noCoinciden.forEach(name => console.warn("  - " + name));
+
+            console.log("Resumen: " + coinciden.length + " coinciden / " + noCoinciden.length + " no coinciden");
+        });
+    });
+
     // Click en "Limpiar Consola"
     document.getElementById("btnClearLog").addEventListener("click", () => {
         resetPanel(); // Limpiamos el panel también
