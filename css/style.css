@@ -63,7 +63,7 @@ h1, h2 {
 }
 
 #terminal {
-    height: 130px;
+    height: 200px;
     padding: 8px;
     overflow-y: auto;
     white-space: pre-wrap;
@@ -73,16 +73,27 @@ h1, h2 {
 .log-success { color: #50fa7b; }
 .log-warning { color: #f1fa8c; }
 
-#btnClearLog {
+#btnClearLog,
+.small-action-button {
     background: #444;
     color: #eee;
     border: 1px solid #666;
     border-radius: 2px;
 }
 
-#btnClearLog:hover {
+#btnClearLog:hover,
+.small-action-button:hover {
     background: #555;
     color: #fff;
+}
+
+.small-action-button {
+    width: auto;
+    padding: 3px 8px;
+    margin-top: 15px;
+    font-size: 9px;
+    display: block;
+    margin-left: auto;
 }
 
 /* LOGO  */

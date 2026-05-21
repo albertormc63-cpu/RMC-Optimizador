@@ -1,164 +1,24 @@
 {
-  "roster": "78723-26 East Bernard R4074",
-  "totalPieces": "17",
+  "roster": "78837-26 Extreme Heat Reorder",
+  "totalPieces": "2",
   "players": [
     {
-      "style": "R4074A",
-      "variant": "A",
-      "size": "SML",
-      "firstName": "",
-      "lastName": "",
-      "player": null,
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074A",
-      "variant": "A",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "",
-      "player": null,
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074A",
-      "variant": "A",
-      "size": "LGE",
-      "firstName": "",
-      "lastName": "",
-      "player": null,
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "XSM",
-      "firstName": "",
-      "lastName": "BOYD",
-      "player": "11",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "SML",
-      "firstName": "",
-      "lastName": "MUELLER",
-      "player": "12",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "SML",
-      "firstName": "",
-      "lastName": "SVATEK",
-      "player": "17",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
+      "style": "T4040Y",
       "variant": "Y",
       "size": "MED",
       "firstName": "",
-      "lastName": "CRUMPTON",
-      "player": "14",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "MCDANIEL",
-      "player": "9",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "MICA",
-      "player": "3",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "SUPAK",
-      "player": "8",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "KOPYCINSKI",
-      "player": "8",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "LGE",
-      "firstName": "",
-      "lastName": "GERTSON",
-      "player": "10",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "LGE",
-      "firstName": "",
-      "lastName": "PHARRIS",
-      "player": "5",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "XLG",
-      "firstName": "",
-      "lastName": "WILSON",
+      "lastName": "LAYLA",
       "player": "44",
       "position": "",
       "completed": true
     },
     {
-      "style": "R4074Y",
+      "style": "T4040Y",
       "variant": "Y",
       "size": "XLG",
       "firstName": "",
-      "lastName": "WILSON",
-      "player": "7",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4074Y",
-      "variant": "Y",
-      "size": "XLG",
-      "firstName": "",
-      "lastName": "MORENO",
-      "player": "90",
+      "lastName": "THOMASON",
+      "player": "17",
       "position": "",
       "completed": true
     }

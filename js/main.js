@@ -33,132 +33,142 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     });
+
+
     // Click en "Ejecutar Script Illustrator"
     document.getElementById("btnIllustrator").addEventListener("click", () => {
-    if (document.getElementById("rosterName").textContent === "Sin cargar") {
-        console.warn("Intentaste ejecutar el script sin cargar un archivo Excel.");
-        return;
-    }
 
-    const scriptPath = '/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/jsx/RMC-Optimizador.jsx';
-    
-    // csInterface.evalScript(comando, callback)
-        csInterface.evalScript(`$.evalFile("${scriptPath}")`, (result) => {
-            
-            // Verificamos si el resultado contiene la palabra SUCCESS
-            if (result && result.indexOf("SUCCESS") !== -1) {
-                const data = result.split("|");
-                const info = {
-                    talla: data[1],
-                    estilo: data[2],
-                    cantidad: data[3]
-                };
+        if (document.getElementById("rosterName").textContent === "Sin cargar") {
+            console.warn("Intentaste ejecutar el script sin cargar un archivo Excel.");
+            return;
+        }
 
-                const fs = require("fs");
-                const jsonPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/output.json";
-                
-                let db = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
-                
-                // Marcamos los jugadores
-                db.players.forEach(p => {
-                    if (p.size === info.talla && p.variant === info.estilo) {
-                        p.completed = true; 
-                    }
-                });
-
-                fs.writeFileSync(jsonPath, JSON.stringify(db, null, 2));
-
-                // LOGGER DE CONTROL
-                const totalHechos = db.players.filter(p => p.completed).length;
-                console.log(`✅ PROCESO COMPLETADO`);
-                console.log(`- Talla [${info.talla}] | Estilo [${info.estilo}]`);
-                console.log(`- Progreso del Roster: ${totalHechos} de ${db.players.length} piezas listas.`);
-            } else if (result && result.indexOf("ROSTER_ERROR") !== -1) {
-
-                console.error("El Roster del Excel no coincide con el Roster del archivo abierto.");
-                
-            } else if (result === "CANCELLED") {
-                console.warn("Operación cancelada por el usuario.");
-                
-            } else {
-                // Por si ocurre un error no controlado en el JSX
-                console.error("❌ Error inesperado en el script de Illustrator:", result);
+        validarMuestrasActual(csInterface, (noCoinciden) => {
+            if (noCoinciden.length > 0) {
+                setTimeout(() => {
+                    ejecutarOptimizador(csInterface);
+                }, 200);
+                return;
             }
+
+            ejecutarOptimizador(csInterface);
         });
     });
 
-    // Click en "Validar muestras"
-    document.getElementById("btnValidarMuestras").addEventListener("click", () => {
-        const fs = require("fs");
-
-        const scriptPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/jsx/components/extraerMuestrasActual.jsx";
-        const muestrasPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/testing/muestras.json";
-
-        if (!fs.existsSync(muestrasPath)) {
-            console.error("No existe muestras.json en: " + muestrasPath);
-            return;
-        }
-
-        let masterData;
-
-        try {
-            masterData = JSON.parse(fs.readFileSync(muestrasPath, "utf8"));
-        } catch (error) {
-            console.error("No se pudo leer muestras.json: " + error.message);
-            return;
-        }
-
-        if (!masterData.swatches || !Array.isArray(masterData.swatches)) {
-            console.error("muestras.json no tiene una lista swatches valida.");
-            return;
-        }
-
-        const masterList = masterData.swatches
-            .map(s => s.name)
-            .filter(Boolean);
-
-        csInterface.evalScript(`$.evalFile("${scriptPath}")`, (result) => {
-            if (result === "NO_DOCUMENT") {
-                console.error("No hay ningun documento abierto en Illustrator.");
-                return;
-            }
-
-            if (!result || result === "undefined") {
-                console.error("No se pudieron extraer las muestras del documento actual.");
-                return;
-            }
-
-            const docSwatches = result.split("|").filter(Boolean);
-            const coinciden = [];
-            const noCoinciden = [];
-
-            docSwatches.forEach(name => {
-                if (masterList.indexOf(name) !== -1) {
-                    coinciden.push(name);
-                } else {
-                    noCoinciden.push(name);
-                }
-            });
-
-            console.log("MUESTRAS QUE COINCIDEN:");
-            coinciden.forEach(name => console.log("  - " + name));
-
-            console.warn("MUESTRAS QUE NO COINCIDEN:");
-            noCoinciden.forEach(name => console.warn("  - " + name));
-
-            console.log("Resumen: " + coinciden.length + " coinciden / " + noCoinciden.length + " no coinciden");
-        });
+    // Click en "Limpiar Panel"
+    document.getElementById("btnResetPanel").addEventListener("click", () => {
+        resetPanel();
+        limpiarConsola();
     });
 
     // Click en "Limpiar Consola"
     document.getElementById("btnClearLog").addEventListener("click", () => {
-        resetPanel(); // Limpiamos el panel también
-        document.getElementById("terminal").innerHTML = "";
-        // Opcional: poner un mensaje de que se limpió/*  */
-        // logger("Consola limpia", "info");
+        limpiarConsola();
     });
 
 });
+
+function ejecutarOptimizador(csInterface) {
+    const scriptPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/jsx/RMC-Optimizador.jsx";
+
+    csInterface.evalScript(`$.evalFile("${scriptPath}")`, (result) => {
+        // Verificamos si el resultado contiene la palabra SUCCESS
+        if (result && result.indexOf("SUCCESS") !== -1) {
+            const data = result.split("|");
+            const info = {
+                talla: data[1],
+                estilo: data[2],
+                cantidad: data[3]
+            };
+
+            const fs = require("fs");
+            const jsonPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/output.json";
+
+            let db = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+
+            // Marcamos los jugadores
+            db.players.forEach(p => {
+                if (p.size === info.talla && p.variant === info.estilo) {
+                    p.completed = true;
+                }
+            });
+
+            fs.writeFileSync(jsonPath, JSON.stringify(db, null, 2));
+
+            // LOGGER DE CONTROL
+            const totalHechos = db.players.filter(p => p.completed).length;
+            console.log(`✅ PROCESO COMPLETADO`);
+            console.log(`- Talla [${info.talla}] | Estilo [${info.estilo}]`);
+            console.log(`- Progreso del Roster: ${totalHechos} de ${db.players.length} piezas listas.`);
+        } else if (result && result.indexOf("ROSTER_ERROR") !== -1) {
+
+            console.error("El Roster del Excel no coincide con el Roster del archivo abierto.");
+
+        } else if (result === "CANCELLED") {
+            console.warn("Operación cancelada por el usuario.");
+
+        } else {
+            // Por si ocurre un error no controlado en el JSX
+            console.error("❌ Error inesperado en el script de Illustrator:", result);
+        }
+    });
+}
+
+function validarMuestrasActual(csInterface, callback) {
+    const fs = require("fs");
+
+    const scriptPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/jsx/components/extraerMuestrasActual.jsx";
+    const muestrasPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/testing/muestras.json";
+
+    if (!fs.existsSync(muestrasPath)) {
+        console.warn("No se pudo validar muestras: no existe muestras.json.");
+        callback([]);
+        return;
+    }
+
+    let masterData;
+
+    try {
+        masterData = JSON.parse(fs.readFileSync(muestrasPath, "utf8"));
+    } catch (error) {
+        console.warn("No se pudo validar muestras: error leyendo muestras.json.");
+        callback([]);
+        return;
+    }
+
+    if (!masterData.swatches || !Array.isArray(masterData.swatches)) {
+        console.warn("No se pudo validar muestras: muestras.json no tiene una lista swatches valida.");
+        callback([]);
+        return;
+    }
+
+    const masterList = masterData.swatches
+        .map(s => s.name)
+        .filter(Boolean);
+
+    csInterface.evalScript(`$.evalFile("${scriptPath}")`, (result) => {
+        if (result === "NO_DOCUMENT" || !result || result === "undefined") {
+            callback([]);
+            return;
+        }
+
+        const docSwatches = result.split("|").filter(Boolean);
+        const noCoinciden = [];
+
+        docSwatches.forEach(name => {
+            if (masterList.indexOf(name) === -1 && noCoinciden.indexOf(name) === -1) {
+                noCoinciden.push(name);
+            }
+        });
+
+        if (noCoinciden.length > 0) {
+            console.warn("Muestras fuera de lista valida:");
+            noCoinciden.forEach(name => console.warn("  - " + name));
+        }
+
+        callback(noCoinciden);
+    });
+}
 
 function cargarJSON(){
     // ==========================
@@ -178,6 +188,17 @@ function cargarJSON(){
         document.getElementById("totalPieces").textContent = data.totalPieces;
 
         console.log(data.roster + " - " + data.totalPieces + " piezas");
+}
+
+function limpiarConsola() {
+    document.getElementById("terminal").innerHTML = "";
+
+    const rosterName = document.getElementById("rosterName").textContent;
+    const totalPieces = document.getElementById("totalPieces").textContent;
+
+    if (rosterName !== "Sin cargar") {
+        console.log(rosterName + " - " + totalPieces + " piezas");
+    }
 }
 
 // Función para poner todo en "Por defecto"
