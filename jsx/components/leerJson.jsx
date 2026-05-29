@@ -36,9 +36,10 @@ function procesarJSON(targetSize, targetStyle, nombreArchivo) {
 
     var filtered = [];
     var yaCompletados = 0; // Contador nuevo
+    var targetSizeNormalizado = normalizarSizeRango(targetSize);
 
     for (var i = 0; i < players.length; i++) {
-        if (players[i].size == targetSize && players[i].variant == targetStyle) {
+        if (normalizarSizeRango(players[i].size) == targetSizeNormalizado && players[i].variant == targetStyle) {
             // Si el jugador ya tiene la marca de completado en el JSON
             if (players[i].completed === true) {
                 yaCompletados++;
@@ -59,4 +60,63 @@ function procesarJSON(targetSize, targetStyle, nombreArchivo) {
           "\nPiezas a procesar ahora: " + filtered.length);
 
     return filtered;
+}
+
+function normalizarSizeRango(size) {
+    var value = String(size).toUpperCase();
+    value = value.replace(/\s+/g, "");
+
+    if (value == "S/M" || value == "SM/MD" || value == "SML/MED") {
+        return "S/M";
+    }
+
+    if (value == "LG/XL" || value == "LGE/XLG" || value == "LG/XLG" || value == "LGE/XL") {
+        return "LXL";
+    }
+
+    if (value == "2X/3X" || value == "2XL/3XL") {
+        return "2X3";
+    }
+
+    value = value.replace(/[\/-]/g, "");
+
+    if (value == "SMMD" || value == "SMLMED") {
+        return "S/M";
+    }
+
+    if (
+        value == "LXL" ||
+        value == "LGXL" ||
+        value == "LGEXLG" ||
+        value == "LGXLG" ||
+        value == "LGEXL"
+    ) {
+        return "LXL";
+    }
+
+    if (
+        value == "2X3" ||
+        value == "2X3X" ||
+        value == "2XL3XL"
+    ) {
+        return "2X3";
+    }
+
+    if (value == "SM") {
+        return "SML";
+    }
+
+    if (value == "MD") {
+        return "MED";
+    }
+
+    if (value == "LG") {
+        return "LGE";
+    }
+
+    if (value == "XL") {
+        return "XLG";
+    }
+
+    return value;
 }

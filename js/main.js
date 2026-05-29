@@ -88,7 +88,7 @@ function ejecutarOptimizador(csInterface) {
 
             // Marcamos los jugadores
             db.players.forEach(p => {
-                if (p.size === info.talla && p.variant === info.estilo) {
+                if (normalizarSizePanel(p.size) === normalizarSizePanel(info.talla) && p.variant === info.estilo) {
                     p.completed = true;
                 }
             });
@@ -199,6 +199,55 @@ function limpiarConsola() {
     if (rosterName !== "Sin cargar") {
         console.log(rosterName + " - " + totalPieces + " piezas");
     }
+}
+
+function normalizarSizePanel(size) {
+    let value = String(size).toUpperCase();
+    value = value.replace(/\s+/g, "");
+
+    if (value === "S/M" || value === "SM/MD" || value === "SML/MED") {
+        return "S/M";
+    }
+
+    if (value === "LG/XL" || value === "LGE/XLG" || value === "LG/XLG" || value === "LGE/XL") {
+        return "LXL";
+    }
+
+    if (value === "2X/3X" || value === "2XL/3XL") {
+        return "2X3";
+    }
+
+    value = value.replace(/[\/-]/g, "");
+
+    if (value === "SMMD" || value === "SMLMED") {
+        return "S/M";
+    }
+
+    if (value === "LXL" || value === "LGXL" || value === "LGEXLG" || value === "LGXLG" || value === "LGEXL") {
+        return "LXL";
+    }
+
+    if (value === "2X3" || value === "2X3X" || value === "2XL3XL") {
+        return "2X3";
+    }
+
+    if (value === "SM") {
+        return "SML";
+    }
+
+    if (value === "MD") {
+        return "MED";
+    }
+
+    if (value === "LG") {
+        return "LGE";
+    }
+
+    if (value === "XL") {
+        return "XLG";
+    }
+
+    return value;
 }
 
 // Función para poner todo en "Por defecto"

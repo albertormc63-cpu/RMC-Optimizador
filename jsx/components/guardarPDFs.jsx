@@ -206,6 +206,11 @@ function ajustarNombre(tf, cache, config, tipoZona) {
     // 🔥 Reset base
     tf.textRange.characterAttributes.horizontalScale = config.advanced ? config.scale : 100;
 
+    if (config.advanced) {
+        app.redraw();
+        return;
+    }
+
     var maxWidth = obtenerAnchoZonaSafe(cache, tipoZona);
     var maxHeight = obtenerAltoZonaSafe(cache, tipoZona);
 

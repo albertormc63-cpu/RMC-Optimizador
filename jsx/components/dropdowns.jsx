@@ -23,8 +23,7 @@ function dialogDropdowns() {
     var sizeGroup = grupo.add("group");
     sizeGroup.add("statictext", undefined, "Size:");
     var sizeDropdown = sizeGroup.add("dropdownlist", undefined, [
-        "XSM","SML","MED","LGE","XLG","2XL","3XL","4XL", "ALL"
-        // "XSM","SML","MED","LGE","XLG","2XL","3XL","4XL", "ALL", "M/L", "L/X", "X/S"
+        "XSM","SML","MED","LGE","XLG","2XL","3XL","4XL", "S/M", "LXL", "2X3", "ALL"
     ]);
     sizeDropdown.selection = 0;
 
@@ -95,12 +94,64 @@ function dialogDropdowns() {
 // ==============================
 // VALIDACIÓN
 // ==============================
+function normalizarTextoSize(valor) {
+    return String(valor)
+        .toUpperCase()
+        .replace(/\s+/g, "")
+        .replace(/[\/-]/g, "");
+}
+
+function aliasesSize(size) {
+    if (size == "S/M") {
+        return ["S/M", "SM-MD", "SM/MD", "SMMD", "SML-MED", "SML/MED", "SMLMED"];
+    }
+
+    if (size == "LXL") {
+        return ["LXL", "LG-XL", "LG/XL", "LGXL", "LGE-XLG", "LGE/XLG", "LG-XLG", "LGE-XL"];
+    }
+
+    if (size == "2X3") {
+        return ["2X3", "2X-3X", "2X/3X", "2X3X", "2XL-3XL", "2XL/3XL", "2XL3XL"];
+    }
+
+    if (size == "SML") {
+        return ["SML", "SM"];
+    }
+
+    if (size == "MED") {
+        return ["MED", "MD"];
+    }
+
+    if (size == "LGE") {
+        return ["LGE", "LG"];
+    }
+
+    if (size == "XLG") {
+        return ["XLG", "XL"];
+    }
+
+    return [size];
+}
+
+function archivoTieneSize(nombre, size) {
+    var nombreNormalizado = normalizarTextoSize(nombre);
+    var aliases = aliasesSize(size);
+
+    for (var i = 0; i < aliases.length; i++) {
+        if (nombreNormalizado.indexOf(normalizarTextoSize(aliases[i])) != -1) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function validarArchivo(style, size) {
     var validarSize = size != "ALL";
 
     if (
         nombreArchivo.indexOf(style) == -1 ||
-        (validarSize && nombreArchivo.indexOf(size) == -1)
+        (validarSize && !archivoTieneSize(nombreArchivo, size))
     ) {
         return false;
     }
@@ -128,10 +179,9 @@ function flujoControlado(){
             break; // ✅ sale del loop si todo está bien
         }
 
-        alert("⚠️ El archivo no coincide.\n *Verifica escritura de  talla \n XSM - SML - MED - LGE - XLG - 2XL - 3XL - 4XL \n *Verifica escritura de estilo \n A - W - Y - G - I");
+        alert("⚠️ El archivo no coincide.\n *Verifica escritura de talla \n XSM - SML - MED - LGE - XLG - 2XL - 3XL - 4XL - S/M - LXL - 2X3 \n *Verifica escritura de estilo \n A - W - Y - G - I");
 
     }
     return config;
 }
-
 
