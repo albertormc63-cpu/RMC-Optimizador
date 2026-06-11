@@ -5,12 +5,14 @@
 
 
 function main() {
+    var outputJsonPath = $.global.RMC_OUTPUT_JSON_PATH;
+
     var config = flujoControlado();
     if (config == null) {
         return "CANCELLED"; // El usuario cerró el diálogo inicial
     }
 
-    var filtered = procesarJSON(config.size, config.style, config.nombreArchivo);
+    var filtered = procesarJSON(config.size, config.style, config.nombreArchivo, outputJsonPath);
     
     if (filtered === 0){
         return "CANCELLED"; // El usuario decidió no repetir

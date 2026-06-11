@@ -1,9 +1,11 @@
 const { execSync } = require("child_process");
 const XLSX = require("xlsx");
 const fs = require("fs");
+const path = require("path");
 // Al principio de tu lógica en el panel
 // const fs = require("fs");
-const jsonPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/output.json";
+const PANEL_ROOT = path.resolve(__dirname, "..");
+const jsonPath = path.join(PANEL_ROOT, "output.json");
 
 if (fs.existsSync(jsonPath)) {
     fs.unlinkSync(jsonPath); // Borra el archivo viejo antes de empezar
@@ -101,9 +103,9 @@ function obtenerVariant(style) {
       players: items 
   };
 
-  // 5. Guardar JSON en la ruta de la extensión RMC_PANEL
+  // 5. Guardar JSON en la ruta de la extensión RMC Optimizador
   //cambiar en caso de usar otro pc o ruta, pero siempre debe ser la carpeta "output.json" dentro de la extensión para que el JSX pueda leerlo después
-  const outputPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/output.json";
+  const outputPath = jsonPath;
 
   fs.writeFileSync(
       outputPath,

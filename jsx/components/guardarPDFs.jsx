@@ -204,18 +204,13 @@ function restaurarTextos(cache) {
 function ajustarNombre(tf, cache, config, tipoZona) {
 
     // 🔥 Reset base
-    tf.textRange.characterAttributes.horizontalScale = config.advanced ? config.scale : 100;
-
-    if (config.advanced) {
-        app.redraw();
-        return;
-    }
+    var escalaBase = config.advanced ? config.scale : 100;
+    tf.textRange.characterAttributes.horizontalScale = escalaBase;
 
     var maxWidth = obtenerAnchoZonaSafe(cache, tipoZona);
     var maxHeight = obtenerAltoZonaSafe(cache, tipoZona);
 
     var buffer = 0.99;
-    var minScale = 50; // límite de seguridad
 
     app.redraw();
 
@@ -228,8 +223,9 @@ function ajustarNombre(tf, cache, config, tipoZona) {
 
             if (alto > maxHeight) {
                 // alert("⚠️ El texto es demasiado alto para la zona segura, se ajustará automáticamente.");
-                var escala = (maxHeight / alto) * 100 * buffer;
+                var escala = escalaBase * (maxHeight / alto) * buffer;
                 tf.textRange.characterAttributes.horizontalScale = escala;
+                app.redraw();
             }
 
         } else {
@@ -240,8 +236,9 @@ function ajustarNombre(tf, cache, config, tipoZona) {
         if (maxWidth != null) {
             var ancho = tf.width;
             if (ancho > maxWidth) {
-                var escala = (maxWidth / ancho) * 100 * buffer;
+                var escala = escalaBase * (maxWidth / ancho) * buffer;
                 tf.textRange.characterAttributes.horizontalScale = escala;
+                app.redraw();
             }
 
         } else {

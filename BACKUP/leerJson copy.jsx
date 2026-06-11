@@ -1,5 +1,5 @@
 function procesarJSON(targetSize, targetStyle, nombreArchivo) {
-    var file = new File("/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/output.json");
+    var file = new File("/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC Optimizador/output.json");
     
     if (!file.exists) {
         alert("No se encontró el archivo JSON.");

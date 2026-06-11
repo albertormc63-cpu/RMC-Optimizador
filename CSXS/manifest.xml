@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ExtensionManifest Version="7.0"
-    ExtensionBundleId="com.rmc.panel"
+    ExtensionBundleId="com.rmc.optimizador"
     ExtensionBundleVersion="1.0.1"
-    ExtensionBundleName="RMC Panel">
+    ExtensionBundleName="RMC Optimizador">
 
     <ExtensionList>
-        <Extension Id="com.rmc.panel.main"/>
+        <Extension Id="com.rmc.optimizador.main"/>
     </ExtensionList>
 
     <ExecutionEnvironment>
@@ -21,7 +21,7 @@
     </ExecutionEnvironment>
 
     <DispatchInfoList>
-        <Extension Id="com.rmc.panel.main">
+        <Extension Id="com.rmc.optimizador.main">
             <DispatchInfo>
                 <Resources>
                     <MainPath>./index.html</MainPath>
@@ -42,7 +42,7 @@
 
                 <UI>
                     <Type>Panel</Type>
-                    <Menu>RMC Panel</Menu>
+                    <Menu>RMC Optimizador</Menu>
                     <Geometry>
                         <Size>
                             <Width>300</Width>

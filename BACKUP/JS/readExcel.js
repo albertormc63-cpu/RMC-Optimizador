@@ -55,7 +55,7 @@ const rows = data.slice(16);
 
 // const outputPath = path.join(__dirname, "output.json");
 
-const outputPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/output.json";
+const outputPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC Optimizador/output.json";
 
 fs.writeFileSync(
     outputPath,

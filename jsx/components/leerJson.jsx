@@ -1,7 +1,12 @@
-function procesarJSON(targetSize, targetStyle, nombreArchivo) {
-    // Ruta fija al archivo JSON generado por el script de Node.js
-    // puede cambiar si se mueve el proyecto a otra computadora, pero siempre debe ser la carpeta "output.json" dentro de la extensión para que el JSX pueda leerlo después
-    var file = new File("/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/output.json");
+function procesarJSON(targetSize, targetStyle, nombreArchivo, outputJsonPath) {
+    // Ruta del JSON generado por Node.js.
+    // main.js la calcula desde la carpeta del panel para que funcione en otra computadora.
+    if (!outputJsonPath) {
+        alert("No se recibió la ruta de output.json desde el panel.");
+        return [];
+    }
+
+    var file = new File(outputJsonPath);
     
     if (!file.exists) {
         alert("No se encontró el archivo JSON.");

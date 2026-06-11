@@ -1,3 +1,38 @@
+const { exec } = require("child_process");
+const fs = require("fs");
+const path = require("path");
+
+const NODE_PATH = obtenerNodePath();
+let PANEL_ROOT;
+let READ_EXCEL_PATH;
+let OPTIMIZADOR_PATH;
+let OUTPUT_JSON_PATH;
+let EXTRAER_MUESTRAS_PATH;
+let MUESTRAS_JSON_PATH;
+
+function obtenerNodePath() {
+    const posibles = [
+        "/usr/local/bin/node",
+        "/opt/homebrew/bin/node"
+    ];
+
+    for (let i = 0; i < posibles.length; i++) {
+        if (fs.existsSync(posibles[i])) {
+            return posibles[i];
+        }
+    }
+
+    return "node";
+}
+
+function quoteShell(value) {
+    return `"${String(value).replace(/(["\\$`])/g, "\\$1")}"`;
+}
+
+function quoteExtendScript(value) {
+    return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
 // Esperar a que el DOM esté listo
 // ES IMPORTANTE: Si usas "DOMContentLoaded", asegúrate de que tu script esté en el <head> o al inicio del <body>. Si está al final del <body>, no es necesario.
 document.addEventListener("DOMContentLoaded", function () {
@@ -5,15 +40,14 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.style.display = "block";
 
     const csInterface = new CSInterface();
-
-    const { exec } = require("child_process");
+    configurarRutas(csInterface);
 
     // Click en "Procesar Excel"
     document.getElementById("btnProcesar").addEventListener("click", () => {
 
         // alert("Ejecutando script...");
 
-        exec(`"/usr/local/bin/node" "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/js/readExcel.js"`, (error, stdout, stderr) => {
+        exec(`${quoteShell(NODE_PATH)} ${quoteShell(READ_EXCEL_PATH)}`, (error, stdout, stderr) => {
 
             if (error) {
                 console.error("Error de sistema:", error.message);
@@ -68,10 +102,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
-function ejecutarOptimizador(csInterface) {
-    const scriptPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/jsx/RMC-Optimizador.jsx";
+function configurarRutas(csInterface) {
+    PANEL_ROOT = csInterface.getSystemPath(SystemPath.EXTENSION);
+    PANEL_ROOT = decodeURIComponent(PANEL_ROOT).replace(/^file:\/\//, "");
 
-    csInterface.evalScript(`$.evalFile("${scriptPath}")`, (result) => {
+    READ_EXCEL_PATH = path.join(PANEL_ROOT, "js", "readExcel.js");
+    OPTIMIZADOR_PATH = path.join(PANEL_ROOT, "jsx", "RMC-Optimizador.jsx");
+    OUTPUT_JSON_PATH = path.join(PANEL_ROOT, "output.json");
+    EXTRAER_MUESTRAS_PATH = path.join(PANEL_ROOT, "jsx", "components", "extraerMuestrasActual.jsx");
+    MUESTRAS_JSON_PATH = path.join(PANEL_ROOT, "testing", "muestras.json");
+
+    console.log("RMC PANEL_ROOT:", PANEL_ROOT);
+    console.log("RMC READ_EXCEL_PATH:", READ_EXCEL_PATH);
+    console.log("RMC NODE_PATH:", NODE_PATH);
+}
+
+function ejecutarOptimizador(csInterface) {
+    const scriptPath = quoteExtendScript(OPTIMIZADOR_PATH);
+    const outputJsonPath = quoteExtendScript(OUTPUT_JSON_PATH);
+
+    csInterface.evalScript(`$.global.RMC_OUTPUT_JSON_PATH = "${outputJsonPath}"; $.evalFile("${scriptPath}")`, (result) => {
         // Verificamos si el resultado contiene la palabra SUCCESS
         if (result && result.indexOf("SUCCESS") !== -1) {
             const data = result.split("|");
@@ -81,8 +131,7 @@ function ejecutarOptimizador(csInterface) {
                 cantidad: data[3]
             };
 
-            const fs = require("fs");
-            const jsonPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/output.json";
+            const jsonPath = OUTPUT_JSON_PATH;
 
             let db = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
 
@@ -115,10 +164,8 @@ function ejecutarOptimizador(csInterface) {
 }
 
 function validarMuestrasActual(csInterface, callback) {
-    const fs = require("fs");
-
-    const scriptPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/jsx/components/extraerMuestrasActual.jsx";
-    const muestrasPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/testing/muestras.json";
+    const scriptPath = quoteExtendScript(EXTRAER_MUESTRAS_PATH);
+    const muestrasPath = MUESTRAS_JSON_PATH;
 
     if (!fs.existsSync(muestrasPath)) {
         console.warn("No se pudo validar muestras: no existe muestras.json.");
@@ -175,9 +222,7 @@ function cargarJSON(){
         // CARGAR JSON EN EL PANEL
         // ==========================
 
-        const fs = require("fs");
-
-        const jsonPath = "/Users/rmlsub1/Library/Application Support/Adobe/CEP/extensions/RMC_PANEL/output.json";
+        const jsonPath = OUTPUT_JSON_PATH;
 
         const rawData = fs.readFileSync(jsonPath, "utf8");
 
