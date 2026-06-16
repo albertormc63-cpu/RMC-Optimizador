@@ -48,6 +48,14 @@
                             <Width>300</Width>
                             <Height>700</Height>
                         </Size>
+                        <MinSize>
+                            <Width>280</Width>
+                            <Height>500</Height>
+                        </MinSize>
+                        <MaxSize>
+                            <Width>700</Width>
+                            <Height>1200</Height>
+                        </MaxSize>
                     </Geometry>
                 </UI>
             </DispatchInfo>

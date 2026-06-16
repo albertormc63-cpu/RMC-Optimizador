@@ -1,43 +1,76 @@
+/* Tema base RMC */
+:root {
+    --rmc-bg: #2b2b2b;
+    --rmc-surface: #3a3a3a;
+    --rmc-surface-soft: #333333;
+    --rmc-surface-deep: #1e1e1e;
+
+    --rmc-border: #444444;
+    --rmc-border-strong: #666666;
+
+    --rmc-text: #ffffff;
+    --rmc-text-soft: #eeeeee;
+    --rmc-muted: #cccccc;
+    --rmc-muted-low: #888888;
+
+    --rmc-primary: #821424;
+    --rmc-primary-hover: #a21a2f;
+
+    --rmc-secondary: #444444;
+    --rmc-secondary-hover: #555555;
+
+    --rmc-log-text: #00ff00;
+    --rmc-log-success: #50fa7b;
+    --rmc-log-error: #ff5555;
+    --rmc-log-warning: #f1fa8c;
+}
+
 body {
-    font-family: Arial;
+    font-family: Arial, Helvetica, sans-serif;
     padding: 10px;
-    background: #2b2b2b;
-    color: white;
+    background: var(--rmc-bg);
+    color: var(--rmc-text);
 }
 
 button {
     width: 100%;
+    min-height: 34px;
     padding: 10px;
     margin-top: 10px;
-    background: #821424;
-    border: none;
-    color: white;
+    background: var(--rmc-primary);
+    border: 1px solid transparent;
+    color: var(--rmc-text);
     cursor: pointer;
     border-radius: 4px;
+    font-weight: 700;
 }
+
 button:hover {
-    background: #a21a2f;
+    background: var(--rmc-primary-hover);
+    box-shadow: 0 0 12px rgba(162, 26, 47, 0.45);
 }
 
 h1, h2 {
-    color: #ffffff;
+    color: var(--rmc-text);
     text-align: center;
     margin-bottom: 10px;
 }
+
 .footer-credits {
     font-size: 10px;
-    color: #888888;
+    color: var(--rmc-muted-low);
     margin-top: 50px;
     text-align: center;
-    border-top: 1px solid #444;
+    border-top: 1px solid var(--rmc-border);
     padding-top: 10px;
-    font-family: sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
 }
+
 .roster-item, .total-item {
     font-size: 10px;
     margin-bottom: 5px;
     padding: 5px;
-    background: #3a3a3a;
+    background: var(--rmc-surface);
     border-radius: 4px;
 }
 
@@ -45,20 +78,21 @@ h1, h2 {
 
 /* ESTILOS TERMINAL */
 #log-container {
-    background: #1e1e1e;
-    color: #00ff00;
-    font-family: monospace;
+    background: var(--rmc-surface-deep);
+    color: var(--rmc-log-text);
+    font-family: Menlo, Monaco, Consolas, monospace;
     font-size: 10px;
     margin-top: 20px;
     border-radius: 4px;
     overflow: hidden;
-    border: 1px solid #333;
+    border: 1px solid var(--rmc-surface-soft);
 }
 
 .log-header {
-    background: #333;
+    min-height: 28px;
+    background: var(--rmc-surface-soft);
     padding: 4px 8px;
-    color: #ccc;
+    color: var(--rmc-muted);
     font-weight: bold;
 }
 
@@ -67,31 +101,42 @@ h1, h2 {
     padding: 8px;
     overflow-y: auto;
     white-space: pre-wrap;
+    word-break: break-word;
 }
 
-.log-error { color: #ff5555; }
-.log-success { color: #50fa7b; }
-.log-warning { color: #f1fa8c; }
+.log-error { color: var(--rmc-log-error); }
+.log-success { color: var(--rmc-log-success); }
+.log-warning { color: var(--rmc-log-warning); }
 
 #btnClearLog,
 .small-action-button {
-    background: #444;
-    color: #eee;
-    border: 1px solid #666;
+    width: auto;
+    min-height: 18px;
+    padding: 0 7px;
+    background: var(--rmc-secondary);
+    color: var(--rmc-text-soft);
+    border: 1px solid var(--rmc-border-strong);
     border-radius: 2px;
+    font-size: 9px;
+    font-weight: 400;
+    box-shadow: none;
 }
 
 #btnClearLog:hover,
 .small-action-button:hover {
-    background: #555;
-    color: #fff;
+    background: var(--rmc-secondary-hover);
+    color: var(--rmc-text);
+    box-shadow: none;
+}
+
+#btnClearLog {
+    float: right;
+    margin: -2px 0 0;
 }
 
 .small-action-button {
-    width: auto;
     padding: 3px 8px;
     margin-top: 15px;
-    font-size: 9px;
     display: block;
     margin-left: auto;
 }
