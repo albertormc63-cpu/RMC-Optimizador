@@ -39,32 +39,38 @@ function procesarJSON(targetSize, targetStyle, nombreArchivo, outputJsonPath) {
     }
     // ----------------------------
 
-    var filtered = [];
-    var yaCompletados = 0; // Contador nuevo
+    var coincidentes = [];
+    var pendientes = [];
+    var yaCompletados = 0;
     var targetSizeNormalizado = normalizarSizeRango(targetSize);
 
     for (var i = 0; i < players.length; i++) {
         if (normalizarSizeRango(players[i].size) == targetSizeNormalizado && players[i].variant == targetStyle) {
-            // Si el jugador ya tiene la marca de completado en el JSON
+            coincidentes.push(players[i]);
+
             if (players[i].completed === true) {
                 yaCompletados++;
+            } else {
+                pendientes.push(players[i]);
             }
-            filtered.push(players[i]);
         }
     }
 
-    // SI YA ESTÁN MARCADOS, PREGUNTAR
-    if (filtered.length > 0 && yaCompletados === filtered.length) {
+    // Si toda la combinacion ya fue procesada, permitir una reimpresion explicita.
+    if (coincidentes.length > 0 && pendientes.length === 0) {
         if (!confirm("⚠️ Esta combinación (" + targetSize + " - " + targetStyle + ") ya aparece como COMPLETADA.\n\n¿Deseas volver a generar los archivos?")) {
             return 0; // El usuario decidió no repetir
         }
+
+        pendientes = coincidentes;
     }
 
     alert("✅ Roster Validado: " + strJSON + 
           "\nTotal Pzs Excel: " + rootData.totalPieces + 
-          "\nPiezas a procesar ahora: " + filtered.length);
+          "\nYa procesadas en esta combinación: " + yaCompletados +
+          "\nPiezas a procesar ahora: " + pendientes.length);
 
-    return filtered;
+    return pendientes;
 }
 
 function normalizarSizeRango(size) {
