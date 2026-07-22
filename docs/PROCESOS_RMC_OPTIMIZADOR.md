@@ -26,6 +26,8 @@ El panel permite:
 | `css/style.css` | Estilos del panel y guia visual RMC. |
 | `js/main.js` | Control principal del panel, botones, rutas, ejecucion Node y ExtendScript. |
 | `js/readExcel.js` | Selecciona y procesa el Excel, genera `output.json`. |
+| `js/readMaquetasList.js` | Selecciona una lista diaria, localiza carpetas/maquetas y genera `maquetas.json`. |
+| `js/generateMaquetasPdfs.js` | Genera copias PDF de maquetas con datos operativos dibujados. |
 | `js/logger.js` | Redirige `console.log`, `console.warn` y `console.error` a la consola visual. |
 | `jsx/RMC-Optimizador.jsx` | Script principal ejecutado en Illustrator. |
 | `jsx/components/dropdowns.jsx` | Dialogo de configuracion de talla, estilo y opciones avanzadas. |
@@ -34,6 +36,7 @@ El panel permite:
 | `jsx/components/extraerMuestrasActual.jsx` | Extrae muestras actuales del documento para validacion. |
 | `testing/muestras.json` | Lista maestra de muestras validas. |
 | `output.json` | Archivo generado desde Excel y usado por Illustrator. |
+| `maquetas.json` | Archivo local generado desde lista diaria para preparar el flujo futuro de maquetas. |
 
 ## Flujo general
 
@@ -54,6 +57,20 @@ El panel permite:
 15. Illustrator guarda un PDF por pieza.
 16. El panel marca como completada la combinacion procesada dentro de `output.json`.
 17. La consola visual muestra resultado, progreso o errores.
+
+## Flujo preparatorio: maquetas desde lista diaria
+
+ESTADO ACTUAL: La seccion `Maquetas` del panel lee una lista diaria, genera `maquetas.json` y puede crear copias PDF anotadas sin modificar `output.json`, sin escribir SQLite y sin reemplazar PDFs existentes.
+
+El boton `Leer lista para maquetas` ejecuta `js/readMaquetasList.js`, que busca encabezados `WO#`, `Estilo`, `Roster`, `Pcs` y `Emb`, conserva rosters repetidos como lineas separadas y localiza carpetas bajo:
+
+```text
+/Volumes/Fullsize/New Art
+```
+
+La deteccion inicial considera como maqueta base el PDF visual de la carpeta que contiene roster y style/base style, evitando PDFs con talla final. `TO PRINT` queda pendiente de indexar o acotar antes de habilitarlo como busqueda automatica, porque escanearlo completo puede tardar demasiado.
+
+El boton `Generar PDFs de maquetas` ejecuta `js/generateMaquetasPdfs.js`. Por cada item con `MAQUETA_ENCONTRADA`, crea una copia en `_MAQUETAS_GENERADAS` dentro de la carpeta del pedido. La copia dibuja un rectangulo gris y los campos `Emb`, `WO#`, `Estilo` y `Pcs` con fuente Aldrich 16 pt. Si el PDF destino ya existe, no lo reemplaza.
 
 ## Proceso 1: carga del Excel
 

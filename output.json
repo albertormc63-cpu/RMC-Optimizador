@@ -1,30 +1,60 @@
 {
-  "roster": "79811-26 Fielders Choice Reorders R4054 WO 175664",
+  "roster": "79853-26 Lady Cherokees Reorder T1760 WO 175766",
   "totalPieces": "11",
   "players": [
     {
-      "style": "R4054Y",
-      "variant": "Y",
+      "style": "T1760W",
+      "variant": "W",
+      "size": "XSM",
+      "firstName": "",
+      "lastName": "",
+      "player": "11",
+      "position": "",
+      "completed": true
+    },
+    {
+      "style": "T1760W",
+      "variant": "W",
       "size": "SML",
       "firstName": "",
       "lastName": "",
-      "player": "1",
+      "player": "00",
       "position": "",
       "completed": true
     },
     {
-      "style": "R4054Y",
-      "variant": "Y",
+      "style": "T1760W",
+      "variant": "W",
+      "size": "SML",
+      "firstName": "",
+      "lastName": "",
+      "player": "3",
+      "position": "",
+      "completed": true
+    },
+    {
+      "style": "T1760W",
+      "variant": "W",
+      "size": "SML",
+      "firstName": "",
+      "lastName": "",
+      "player": "10",
+      "position": "",
+      "completed": true
+    },
+    {
+      "style": "T1760W",
+      "variant": "W",
       "size": "MED",
       "firstName": "",
       "lastName": "",
-      "player": "44",
+      "player": "14",
       "position": "",
       "completed": true
     },
     {
-      "style": "R4054Y",
-      "variant": "Y",
+      "style": "T1760W",
+      "variant": "W",
       "size": "MED",
       "firstName": "",
       "lastName": "",
@@ -33,9 +63,39 @@
       "completed": true
     },
     {
-      "style": "R4054Y",
-      "variant": "Y",
-      "size": "MED",
+      "style": "T1760W",
+      "variant": "W",
+      "size": "LGE",
+      "firstName": "",
+      "lastName": "",
+      "player": "6",
+      "position": "",
+      "completed": true
+    },
+    {
+      "style": "T1760W",
+      "variant": "W",
+      "size": "LGE",
+      "firstName": "",
+      "lastName": "",
+      "player": "19",
+      "position": "",
+      "completed": true
+    },
+    {
+      "style": "T1760W",
+      "variant": "W",
+      "size": "XLG",
+      "firstName": "",
+      "lastName": "",
+      "player": "15",
+      "position": "",
+      "completed": true
+    },
+    {
+      "style": "T1760W",
+      "variant": "W",
+      "size": "XLG",
       "firstName": "",
       "lastName": "",
       "player": "7",
@@ -43,72 +103,12 @@
       "completed": true
     },
     {
-      "style": "R4054Y",
-      "variant": "Y",
-      "size": "MED",
+      "style": "T1760W",
+      "variant": "W",
+      "size": "2XL",
       "firstName": "",
       "lastName": "",
-      "player": "12",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4054Y",
-      "variant": "Y",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "",
-      "player": "27",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4054Y",
-      "variant": "Y",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "",
-      "player": "99",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4054Y",
-      "variant": "Y",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "",
-      "player": "34",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4054Y",
-      "variant": "Y",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "",
-      "player": "50",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4054Y",
-      "variant": "Y",
-      "size": "MED",
-      "firstName": "",
-      "lastName": "",
-      "player": "51",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "R4054Y",
-      "variant": "Y",
-      "size": "LGE",
-      "firstName": "",
-      "lastName": "",
-      "player": "20",
+      "player": "25",
       "position": "",
       "completed": true
     }

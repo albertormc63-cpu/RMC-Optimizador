@@ -50,6 +50,14 @@ button:hover {
     box-shadow: 0 0 12px rgba(162, 26, 47, 0.45);
 }
 
+button:disabled {
+    background: var(--rmc-secondary);
+    color: var(--rmc-muted);
+    cursor: wait;
+    opacity: 0.75;
+    box-shadow: none;
+}
+
 h1, h2 {
     color: var(--rmc-text);
     text-align: center;
@@ -66,12 +74,27 @@ h1, h2 {
     font-family: Arial, Helvetica, sans-serif;
 }
 
-.roster-item, .total-item {
+.roster-item, .total-item, .maquetas-item {
     font-size: 10px;
     margin-bottom: 5px;
     padding: 5px;
     background: var(--rmc-surface);
     border-radius: 4px;
+}
+
+.maquetas-section {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rmc-border);
+}
+
+.section-title {
+    color: var(--rmc-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0;
+    margin-bottom: 8px;
+    text-transform: uppercase;
 }
 
 

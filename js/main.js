@@ -5,8 +5,11 @@ const path = require("path");
 const NODE_PATH = obtenerNodePath();
 let PANEL_ROOT;
 let READ_EXCEL_PATH;
+let READ_MAQUETAS_PATH;
+let GENERATE_MAQUETAS_PATH;
 let OPTIMIZADOR_PATH;
 let OUTPUT_JSON_PATH;
+let MAQUETAS_JSON_PATH;
 let EXTRAER_MUESTRAS_PATH;
 let MUESTRAS_JSON_PATH;
 
@@ -68,6 +71,53 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+    document.getElementById("btnProcesarMaquetas").addEventListener("click", () => {
+        exec(`${quoteShell(NODE_PATH)} ${quoteShell(READ_MAQUETAS_PATH)}`, (error, stdout, stderr) => {
+            if (error) {
+                console.error("Error de sistema al leer lista de maquetas:", error.message);
+                if (stderr) {
+                    console.error(stderr.trim());
+                }
+                resetMaquetasPanel();
+                return;
+            }
+
+            if (stdout.trim() === "CANCELLED") {
+                console.warn("El usuario cancelo la seleccion de lista diaria.");
+                resetMaquetasPanel();
+                return;
+            }
+
+            cargarMaquetasJSON();
+        });
+    });
+
+    document.getElementById("btnGenerarMaquetas").addEventListener("click", () => {
+        if (!fs.existsSync(MAQUETAS_JSON_PATH)) {
+            console.warn("Primero lee una lista diaria para crear maquetas.json.");
+            resetMaquetasPanel();
+            return;
+        }
+
+        setMaquetasGenerating(true);
+        console.log("Generando PDFs de maquetas...");
+
+        exec(`${quoteShell(NODE_PATH)} ${quoteShell(GENERATE_MAQUETAS_PATH)}`, (error, stdout, stderr) => {
+            setMaquetasGenerating(false);
+
+            if (error) {
+                console.error("Error de sistema al generar maquetas:", error.message);
+                if (stderr) {
+                    console.error(stderr.trim());
+                }
+                return;
+            }
+
+            cargarMaquetasJSON();
+            console.log("Generacion de PDFs de maquetas finalizada.");
+        });
+    });
+
 
     // Click en "Ejecutar Script Illustrator"
     document.getElementById("btnIllustrator").addEventListener("click", () => {
@@ -107,13 +157,18 @@ function configurarRutas(csInterface) {
     PANEL_ROOT = decodeURIComponent(PANEL_ROOT).replace(/^file:\/\//, "");
 
     READ_EXCEL_PATH = path.join(PANEL_ROOT, "js", "readExcel.js");
+    READ_MAQUETAS_PATH = path.join(PANEL_ROOT, "js", "readMaquetasList.js");
+    GENERATE_MAQUETAS_PATH = path.join(PANEL_ROOT, "js", "generateMaquetasPdfs.js");
     OPTIMIZADOR_PATH = path.join(PANEL_ROOT, "jsx", "RMC-Optimizador.jsx");
     OUTPUT_JSON_PATH = path.join(PANEL_ROOT, "output.json");
+    MAQUETAS_JSON_PATH = path.join(PANEL_ROOT, "maquetas.json");
     EXTRAER_MUESTRAS_PATH = path.join(PANEL_ROOT, "jsx", "components", "extraerMuestrasActual.jsx");
     MUESTRAS_JSON_PATH = path.join(PANEL_ROOT, "testing", "muestras.json");
 
     console.log("RMC PANEL_ROOT:", PANEL_ROOT);
     console.log("RMC READ_EXCEL_PATH:", READ_EXCEL_PATH);
+    console.log("RMC READ_MAQUETAS_PATH:", READ_MAQUETAS_PATH);
+    console.log("RMC GENERATE_MAQUETAS_PATH:", GENERATE_MAQUETAS_PATH);
     console.log("RMC NODE_PATH:", NODE_PATH);
 }
 
@@ -235,6 +290,55 @@ function cargarJSON(){
         console.log(data.roster + " - " + data.totalPieces + " piezas");
 }
 
+function cargarMaquetasJSON() {
+    if (!fs.existsSync(MAQUETAS_JSON_PATH)) {
+        console.warn("No se encontro maquetas.json.");
+        resetMaquetasPanel();
+        return;
+    }
+
+    const rawData = fs.readFileSync(MAQUETAS_JSON_PATH, "utf8");
+    const data = JSON.parse(rawData);
+
+    document.getElementById("maquetasTotal").textContent = data.totalItems || 0;
+    document.getElementById("maquetasFound").textContent = data.found || 0;
+    document.getElementById("maquetasMissing").textContent = data.missing || 0;
+    document.getElementById("maquetasGenerated").textContent = data.annotatedSummary
+        ? data.annotatedSummary.generated || 0
+        : 0;
+
+    console.log("Lista de maquetas leida:");
+    console.log("- Items: " + (data.totalItems || 0));
+    console.log("- Maquetas encontradas: " + (data.found || 0));
+    console.log("- Pendientes de ubicar: " + (data.missing || 0));
+
+    if (data.annotatedSummary) {
+        console.log("Resultado de PDFs anotados:");
+        console.log("- Generadas: " + (data.annotatedSummary.generated || 0));
+        console.log("- Ya existian: " + (data.annotatedSummary.existing || 0));
+        console.log("- Omitidas: " + (data.annotatedSummary.skipped || 0));
+        console.log("- Errores: " + (data.annotatedSummary.errors || 0));
+    }
+
+    if (Array.isArray(data.items)) {
+        data.items.forEach(item => {
+            const base = item.roster + " | WO " + item.wo + " | " + item.style + " | " + item.pcs + " pcs | Emb " + item.emb;
+
+            if (item.annotatedStatus === "GENERADA") {
+                console.log("[PDF] " + base + " -> " + item.annotatedOutputPath);
+            } else if (item.annotatedStatus === "YA_EXISTE") {
+                console.warn("[EXISTE] " + base + " -> " + item.annotatedOutputPath);
+            } else if (item.annotatedStatus === "ERROR") {
+                console.error("[ERROR] " + base + " -> " + item.annotatedError);
+            } else if (item.status === "MAQUETA_ENCONTRADA") {
+                console.log("[OK] " + base + " -> " + item.mockupPath);
+            } else {
+                console.warn("[PENDIENTE] " + base + " -> " + item.status);
+            }
+        });
+    }
+}
+
 function limpiarConsola() {
     document.getElementById("terminal").innerHTML = "";
 
@@ -299,5 +403,26 @@ function normalizarSizePanel(size) {
 function resetPanel() {
     document.getElementById("rosterName").textContent = "Sin cargar";
     document.getElementById("totalPieces").textContent = "0";
+    resetMaquetasPanel();
     // Si tienes una tabla de jugadores, también deberías limpiarla aquí
+}
+
+function resetMaquetasPanel() {
+    document.getElementById("maquetasTotal").textContent = "0";
+    document.getElementById("maquetasFound").textContent = "0";
+    document.getElementById("maquetasMissing").textContent = "0";
+    document.getElementById("maquetasGenerated").textContent = "0";
+}
+
+function setMaquetasGenerating(isGenerating) {
+    const button = document.getElementById("btnGenerarMaquetas");
+
+    if (!button) {
+        return;
+    }
+
+    button.disabled = isGenerating;
+    button.textContent = isGenerating
+        ? "Generando PDFs..."
+        : "Generar PDFs de maquetas";
 }
