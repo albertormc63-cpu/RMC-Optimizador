@@ -72,6 +72,8 @@ La deteccion inicial considera como maqueta base el PDF visual de la carpeta que
 
 El boton `Generar PDFs de maquetas` ejecuta `js/generateMaquetasPdfs.js`. Por cada item con `MAQUETA_ENCONTRADA`, crea una copia en `_MAQUETAS_GENERADAS` dentro de la carpeta del pedido. La copia dibuja un rectangulo gris y los campos `Emb`, `WO#`, `Estilo` y `Pcs` con fuente Aldrich 16 pt. Si el PDF destino ya existe, no lo reemplaza.
 
+El boton `Dar de alta piezas` ejecuta `scripts/register-optimizador-27rapid-from-maquetas.js --apply`. Este paso lee `maquetas.json`, ubica el Excel real del roster dentro de la carpeta detectada y registra pedidos, lineas, assets y outputs esperados en las tablas `rmc_opt_*` de la SQLite compartida. Antes de escribir en SQLite, el script crea un backup automatico en la carpeta `backups` junto a la BD.
+
 ## Proceso 1: carga del Excel
 
 El proceso inicia con el boton:

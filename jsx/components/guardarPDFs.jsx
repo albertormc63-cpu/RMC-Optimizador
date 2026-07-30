@@ -3,9 +3,16 @@ function guardarPDFs(filtered, config) {
 
     // Guardar el nombre/ruta base una sola vez.
     // Ya NO cerramos/reabrimos el documento en cada iteración.
+    var tiempoCache = rmcTiempoInicio();
     var cache = cachearDocumento(doc);
+    rmcTiempoFin("cachearDocumento (" + doc.textFrames.length + " textos)", tiempoCache);
+
     if (debeBuscarZonasSafe(cache, filtered)) {
+        var tiempoZonas = rmcTiempoInicio();
         cache.zonasSafe = cachearZonasSafe(doc);
+        rmcTiempoFin("cachearZonasSafe (" + doc.pageItems.length + " objetos)", tiempoZonas);
+    } else {
+        rmcTiempoMensaje("cachearZonasSafe omitido");
     }
 
     var contextoGuardado = {
@@ -15,6 +22,7 @@ function guardarPDFs(filtered, config) {
     };
 
     for (var j = 0; j < filtered.length; j++) {
+        var tiempoPieza = rmcTiempoInicio();
 
         var numeroNuevo = filtered[j].player;
 
@@ -27,21 +35,50 @@ function guardarPDFs(filtered, config) {
         var positionNueva = textoSeguro(filtered[j].position);
 
         // 🔥 REEMPLAZAR TEXTOS
+        var tiempoReemplazar = rmcTiempoInicio();
         reemplazarTextos(cache, numeroNuevo, nombreFirst, nombreLast, nombreNuevo, positionNueva, config);
+        rmcTiempoFin("pieza " + (j + 1) + "/" + filtered.length + " reemplazarTextos", tiempoReemplazar);
 
         // 🔥 GUARDAR
+        var tiempoGuardar = rmcTiempoInicio();
         guardarArchivo(doc, numeroNuevo, nombreNuevo, contextoGuardado);
+        rmcTiempoFin("pieza " + (j + 1) + "/" + filtered.length + " guardarArchivo", tiempoGuardar);
 
         // 🔥 REINICIAR
         // Restauramos placeholders en memoria sin cerrar/reabrir Illustrator.
+        var tiempoRestaurar = rmcTiempoInicio();
         restaurarTextos(cache);
+        rmcTiempoFin("pieza " + (j + 1) + "/" + filtered.length + " restaurarTextos", tiempoRestaurar);
+        rmcTiempoFin("pieza " + (j + 1) + "/" + filtered.length + " total", tiempoPieza);
     }
 
     // 🔥 CIERRE SEGURO FINAL
     // saveAs() deja activo el último PDF guardado.
     // Como ya restauramos placeholders, cerramos ese documento SIN guardar
     // y reabrimos una sola vez el archivo original para evitar pisar el último PDF.
+    var tiempoCierre = rmcTiempoInicio();
     cerrarTrabajoYReabrirOriginal(doc, contextoGuardado);
+    rmcTiempoFin("cerrar/reabrir original", tiempoCierre);
+}
+
+function rmcTiempoInicio() {
+    if (typeof rmcAhora == "function") {
+        return rmcAhora();
+    }
+
+    return 0;
+}
+
+function rmcTiempoFin(label, inicio) {
+    if (typeof rmcTiempo == "function" && inicio !== 0) {
+        rmcTiempo(label, inicio);
+    }
+}
+
+function rmcTiempoMensaje(label) {
+    if (typeof RMC_TIMINGS != "undefined") {
+        RMC_TIMINGS.push(label);
+    }
 }
 
 function cachearDocumento(doc) {
@@ -255,6 +292,7 @@ function alertarZonaSafeFaltante(cache) {
 }
 
 function guardarArchivo(doc, numeroNuevo, nombreNuevo, contextoGuardado) {
+    var tiempoNombre = rmcTiempoInicio();
 
     // Generar el nombre base
     var nombreOriginal = contextoGuardado.nombreOriginal;
@@ -293,9 +331,12 @@ function guardarArchivo(doc, numeroNuevo, nombreNuevo, contextoGuardado) {
         destino = new File(contextoGuardado.carpeta + "/" + nombreGuardar);
         contador++;
     }
+    rmcTiempoFin("verificar nombre PDF", tiempoNombre);
 
     var opciones = new PDFSaveOptions();
+    var tiempoSaveAs = rmcTiempoInicio();
     doc.saveAs(destino, opciones);
+    rmcTiempoFin("saveAs PDF", tiempoSaveAs);
 }
 
 function cerrarTrabajoYReabrirOriginal(doc, contextoGuardado) {

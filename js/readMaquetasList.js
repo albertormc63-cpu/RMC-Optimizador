@@ -21,12 +21,17 @@ const SIZE_TOKENS = [
 ];
 
 const HEADER_ALIASES = {
+  tela: ["tela"],
   wo: ["wo", "wo#"],
   style: ["estilo", "style"],
+  art: ["art"],
   roster: ["roster"],
   pcs: ["pcs", "piezas"],
+  divReq: ["divreq", "div req"],
   emb: ["emb", "embarque", "fecha embarque"]
 };
+
+const REQUIRED_HEADER_FIELDS = ["wo", "style", "roster", "pcs", "emb"];
 
 function quoteAppleScript(value) {
   return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
@@ -74,13 +79,7 @@ function findHeaderRow(data) {
       }
     });
 
-    if (
-      indexes.wo !== -1 &&
-      indexes.style !== -1 &&
-      indexes.roster !== -1 &&
-      indexes.pcs !== -1 &&
-      indexes.emb !== -1
-    ) {
+    if (REQUIRED_HEADER_FIELDS.every((field) => indexes[field] !== -1)) {
       return { rowIndex, indexes };
     }
   }
@@ -146,6 +145,24 @@ function parseEmb(value, cell) {
     raw: value,
     text: cleanText(value)
   };
+}
+
+function getOptionalCell(row, index) {
+  return index === -1 ? "" : row[index];
+}
+
+function findCodigoOperativo(row, headerIndexes) {
+  const start = headerIndexes.emb === -1 ? 0 : headerIndexes.emb + 1;
+
+  for (let i = start; i < row.length; i++) {
+    const value = cleanText(row[i]);
+
+    if (value) {
+      return value;
+    }
+  }
+
+  return "";
 }
 
 function deriveStyleBase(style) {
@@ -419,6 +436,7 @@ function readDailyList(filePath) {
   const workbook = XLSX.readFile(filePath);
   const sheetName = workbook.SheetNames[0];
   const sheet = workbook.Sheets[sheetName];
+  const sheetRange = XLSX.utils.decode_range(sheet["!ref"] || "A1:A1");
   const data = XLSX.utils.sheet_to_json(sheet, {
     header: 1,
     defval: ""
@@ -439,19 +457,23 @@ function readDailyList(filePath) {
 
       const sourceRowIndex = header.rowIndex + index + 1;
       const embCell = sheet[XLSX.utils.encode_cell({
-        r: sourceRowIndex,
-        c: header.indexes.emb
+        r: sheetRange.s.r + sourceRowIndex,
+        c: sheetRange.s.c + header.indexes.emb
       })];
       const emb = parseEmb(row[header.indexes.emb], embCell);
       const base = {
         rowNumber: sourceRowIndex + 1,
+        tela: cleanText(getOptionalCell(row, header.indexes.tela)),
         wo: cleanNumberLike(row[header.indexes.wo]),
         style,
         styleBase: deriveStyleBase(style),
+        art: cleanText(getOptionalCell(row, header.indexes.art)),
         roster,
         pcs: cleanNumberLike(row[header.indexes.pcs]),
+        divReq: cleanText(getOptionalCell(row, header.indexes.divReq)),
         emb: emb.text,
         embRaw: emb.raw,
+        codigoOperativo: findCodigoOperativo(row, header.indexes),
         cliente: style.charAt(0) === "T" ? "27 Sports" : "PENDIENTE_DE_VALIDAR"
       };
 

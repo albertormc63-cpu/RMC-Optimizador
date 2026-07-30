@@ -1,114 +1,44 @@
 {
-  "roster": "79853-26 Lady Cherokees Reorder T1760 WO 175766",
-  "totalPieces": "11",
+  "roster": "80032-26 Bombers Reorder WO 176233",
+  "totalPieces": "4",
   "players": [
     {
-      "style": "T1760W",
-      "variant": "W",
-      "size": "XSM",
-      "firstName": "",
-      "lastName": "",
-      "player": "11",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "T1760W",
-      "variant": "W",
-      "size": "SML",
-      "firstName": "",
-      "lastName": "",
-      "player": "00",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "T1760W",
-      "variant": "W",
-      "size": "SML",
-      "firstName": "",
-      "lastName": "",
-      "player": "3",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "T1760W",
-      "variant": "W",
-      "size": "SML",
-      "firstName": "",
-      "lastName": "",
-      "player": "10",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "T1760W",
-      "variant": "W",
+      "style": "R4074A",
+      "variant": "A",
       "size": "MED",
       "firstName": "",
-      "lastName": "",
-      "player": "14",
+      "lastName": "OKERSON",
+      "player": "2",
       "position": "",
       "completed": true
     },
     {
-      "style": "T1760W",
-      "variant": "W",
+      "style": "R4074A",
+      "variant": "A",
       "size": "MED",
       "firstName": "",
-      "lastName": "",
-      "player": "17",
+      "lastName": "NUÑEZ",
+      "player": "23",
       "position": "",
       "completed": true
     },
     {
-      "style": "T1760W",
-      "variant": "W",
+      "style": "R4074A",
+      "variant": "A",
       "size": "LGE",
       "firstName": "",
-      "lastName": "",
-      "player": "6",
+      "lastName": "ARAÑA",
+      "player": "72",
       "position": "",
       "completed": true
     },
     {
-      "style": "T1760W",
-      "variant": "W",
+      "style": "R4074A",
+      "variant": "A",
       "size": "LGE",
       "firstName": "",
-      "lastName": "",
-      "player": "19",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "T1760W",
-      "variant": "W",
-      "size": "XLG",
-      "firstName": "",
-      "lastName": "",
-      "player": "15",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "T1760W",
-      "variant": "W",
-      "size": "XLG",
-      "firstName": "",
-      "lastName": "",
-      "player": "7",
-      "position": "",
-      "completed": true
-    },
-    {
-      "style": "T1760W",
-      "variant": "W",
-      "size": "2XL",
-      "firstName": "",
-      "lastName": "",
-      "player": "25",
+      "lastName": "ROGERS",
+      "player": "99",
       "position": "",
       "completed": true
     }

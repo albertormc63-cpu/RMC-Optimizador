@@ -27,6 +27,9 @@ Esta fase no escribe en SQLite, no modifica `output.json` y no reemplaza PDFs ex
 11. El operador usa `Generar PDFs de maquetas`.
 12. El panel ejecuta `js/generateMaquetasPdfs.js`.
 13. El script crea copias anotadas dentro de `_MAQUETAS_GENERADAS`.
+14. El operador usa `Dar de alta piezas`.
+15. El panel ejecuta `scripts/register-optimizador-27rapid-from-maquetas.js --apply`.
+16. El script crea un backup de SQLite y registra pedidos, lineas, assets y outputs esperados en tablas `rmc_opt_*`.
 
 `TO PRINT` queda pendiente de indexar o acotar antes de habilitarlo en el panel, porque escanearlo completo desde el CEP puede bloquear el flujo.
 
@@ -104,6 +107,9 @@ Textos:
 - La maqueta base se considera el PDF visual sin talla final.
 - El campo `Emb` usa el texto visible/formateado del Excel cuando existe.
 - Las copias anotadas no reemplazan archivos ya existentes.
+- El alta de piezas lee el Excel real del roster dentro de cada carpeta detectada.
+- El alta de piezas registra outputs rastreables, no necesariamente prendas fisicas individuales.
+- Si una fila representa el mismo archivo impreso varias veces, se conserva como un output con `qty > 1`.
 
 ## Pendiente De Implementar
 
@@ -112,6 +118,7 @@ Textos:
 - Definir si la carpeta `_MAQUETAS_GENERADAS` es definitiva.
 - Confirmar si Rapid usa las mismas columnas o requiere aliases propios.
 - Validar busqueda en `TO PRINT` con carpetas reales de pedidos ya impresos.
+- Preparar vista y boton `Actualizar tracking` en RMC Control Center consumiendo las tablas `rmc_opt_*`.
 
 ## Validacion
 

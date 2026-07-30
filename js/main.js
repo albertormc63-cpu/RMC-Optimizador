@@ -7,6 +7,7 @@ let PANEL_ROOT;
 let READ_EXCEL_PATH;
 let READ_MAQUETAS_PATH;
 let GENERATE_MAQUETAS_PATH;
+let REGISTER_MAQUETAS_PATH;
 let OPTIMIZADOR_PATH;
 let OUTPUT_JSON_PATH;
 let MAQUETAS_JSON_PATH;
@@ -118,6 +119,43 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+    document.getElementById("btnAltaMaquetas").addEventListener("click", () => {
+        if (!fs.existsSync(MAQUETAS_JSON_PATH)) {
+            console.warn("Primero lee una lista diaria para crear maquetas.json.");
+            resetMaquetasPanel();
+            return;
+        }
+
+        setAltaMaquetasRunning(true);
+        console.log("Dando de alta piezas 27/Rapid en SQLite...");
+
+        exec(`${quoteShell(NODE_PATH)} ${quoteShell(REGISTER_MAQUETAS_PATH)} --apply`, (error, stdout, stderr) => {
+            setAltaMaquetasRunning(false);
+
+            if (stdout) {
+                stdout.trim().split(/\r?\n/).forEach(line => {
+                    if (line) {
+                        console.log(line);
+                    }
+                });
+            }
+
+            if (error) {
+                console.error("Error de sistema al dar de alta piezas:", error.message);
+                if (stderr) {
+                    console.error(stderr.trim());
+                }
+                return;
+            }
+
+            if (stderr) {
+                console.warn(stderr.trim());
+            }
+
+            console.log("Alta de piezas 27/Rapid finalizada.");
+        });
+    });
+
 
     // Click en "Ejecutar Script Illustrator"
     document.getElementById("btnIllustrator").addEventListener("click", () => {
@@ -159,6 +197,7 @@ function configurarRutas(csInterface) {
     READ_EXCEL_PATH = path.join(PANEL_ROOT, "js", "readExcel.js");
     READ_MAQUETAS_PATH = path.join(PANEL_ROOT, "js", "readMaquetasList.js");
     GENERATE_MAQUETAS_PATH = path.join(PANEL_ROOT, "js", "generateMaquetasPdfs.js");
+    REGISTER_MAQUETAS_PATH = path.join(PANEL_ROOT, "scripts", "register-optimizador-27rapid-from-maquetas.js");
     OPTIMIZADOR_PATH = path.join(PANEL_ROOT, "jsx", "RMC-Optimizador.jsx");
     OUTPUT_JSON_PATH = path.join(PANEL_ROOT, "output.json");
     MAQUETAS_JSON_PATH = path.join(PANEL_ROOT, "maquetas.json");
@@ -169,13 +208,16 @@ function configurarRutas(csInterface) {
     console.log("RMC READ_EXCEL_PATH:", READ_EXCEL_PATH);
     console.log("RMC READ_MAQUETAS_PATH:", READ_MAQUETAS_PATH);
     console.log("RMC GENERATE_MAQUETAS_PATH:", GENERATE_MAQUETAS_PATH);
+    console.log("RMC REGISTER_MAQUETAS_PATH:", REGISTER_MAQUETAS_PATH);
     console.log("RMC NODE_PATH:", NODE_PATH);
 }
 
 function ejecutarOptimizador(csInterface) {
     const scriptPath = quoteExtendScript(OPTIMIZADOR_PATH);
     const outputJsonPath = quoteExtendScript(OUTPUT_JSON_PATH);
+    const inicioOptimizador = Date.now();
 
+    console.log("Ejecutando script en Illustrator...");
     csInterface.evalScript(`$.global.RMC_OUTPUT_JSON_PATH = "${outputJsonPath}"; $.evalFile("${scriptPath}")`, (result) => {
         // Verificamos si el resultado contiene la palabra SUCCESS
         if (result && result.indexOf("SUCCESS") !== -1) {
@@ -204,6 +246,8 @@ function ejecutarOptimizador(csInterface) {
             console.log(`✅ PROCESO COMPLETADO`);
             console.log(`- Talla [${info.talla}] | Estilo [${info.estilo}]`);
             console.log(`- Progreso del Roster: ${totalHechos} de ${db.players.length} piezas listas.`);
+            console.log(`- Tiempo total evalScript: ${formatDuration(Date.now() - inicioOptimizador)}`);
+            imprimirTiemposOptimizador(data);
         } else if (result && result.indexOf("ROSTER_ERROR") !== -1) {
 
             console.error("El Roster del Excel no coincide con el Roster del archivo abierto.");
@@ -216,6 +260,30 @@ function ejecutarOptimizador(csInterface) {
             console.error("❌ Error inesperado en el script de Illustrator:", result);
         }
     });
+}
+
+function formatDuration(ms) {
+    return (ms / 1000).toFixed(3) + "s";
+}
+
+function imprimirTiemposOptimizador(data) {
+    let timingEntry = null;
+
+    data.forEach(part => {
+        if (part.indexOf("TIMINGS:") === 0) {
+            timingEntry = part;
+        }
+    });
+
+    if (!timingEntry) {
+        console.warn("No se recibieron tiempos internos del optimizador.");
+        return;
+    }
+
+    const timings = timingEntry.replace(/^TIMINGS:/, "").split(";").filter(Boolean);
+
+    console.log("Tiempos internos del optimizador:");
+    timings.forEach(item => console.log("- " + item));
 }
 
 function validarMuestrasActual(csInterface, callback) {
@@ -425,4 +493,17 @@ function setMaquetasGenerating(isGenerating) {
     button.textContent = isGenerating
         ? "Generando PDFs..."
         : "Generar PDFs de maquetas";
+}
+
+function setAltaMaquetasRunning(isRunning) {
+    const button = document.getElementById("btnAltaMaquetas");
+
+    if (!button) {
+        return;
+    }
+
+    button.disabled = isRunning;
+    button.textContent = isRunning
+        ? "Dando de alta..."
+        : "Dar de alta piezas";
 }
